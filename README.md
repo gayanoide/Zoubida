@@ -10,4 +10,6 @@ ensuite simplement remettre
 
 node index.js
 
+bien évidement, renseigner le secure.js afin de relier la DB et les demandes possible
+
 cela suffira <3
