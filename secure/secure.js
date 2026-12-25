@@ -8,5 +8,5 @@ module.exports = {
     ptero_url: "http://127.0.0.1/",   // sans / final
     ptero_key: "ptlc_....................................s",
     ptero_server_id: ".............",
-}
+} 
 
