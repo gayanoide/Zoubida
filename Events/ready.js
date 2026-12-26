@@ -1,6 +1,7 @@
 const Discord = require("discord.js")
 const loadSlashCommands = require("../Loaders/loadSlashCommands")
 const demarrerPrimeScheduler = require("../Fonctions/primeScheduler")
+const demarrerTwitch = require("../Fonctions/twitchScheduler")
 const { logOwner } = require("../Utils/logger")
 
 // ─── Couleurs console ─────────────────────────────────────────────────────────
@@ -131,6 +132,7 @@ module.exports = async (client) => {
     // ─── Chargement des slash commandes ───────────────────────────────────────
     await loadSlashCommands(client)
     demarrerPrimeScheduler(client)
+    demarrerTwitch(client)
 
     // ─── Restauration des boutons de rôles ────────────────────────────────────
     const collectors = await restaurerCollectors(client, ["role", "setrole", "setroleloulou", "setroleloulou2"])
