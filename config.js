@@ -92,6 +92,31 @@ module.exports = {
         //messageprime: " ceci est un test",
     },
 
+    // ─── Suivi Twitch (MP quand une chaîne passe en live) ────────────────────
+    // Les identifiants Twitch (client_id / client_secret) sont dans secure/secure.js
+    Twitch: {
+        intervalle: 60, // secondes entre deux vérifications (minimum 30)
+        delaiMP: 1500,  // millisecondes entre deux MP (évite les limites Discord)
+
+        // Une entrée par chaîne Twitch. Pour chaque chaîne : les serveurs (clés de
+        // config.Server) et, pour chacun, la liste des rôles qui recevront le MP.
+        // Un membre qui a plusieurs rôles ou qui est sur plusieurs serveurs ne reçoit qu'un seul MP.
+        suivis: [
+            {
+                chaine: "emy_stream",                    // pseudo dans l'URL twitch.tv/pseudo
+                serveurs: {
+                    Emy: ["1494270439021609011"],
+            //        Loulou: ["ID_ROLE"],
+                },
+                message: "🔴 **{chaine}** joue à {jeu} !",  // optionnel : {chaine} {jeu} {titre}
+            },
+            // {
+            //     chaine: "autre_chaine",
+            //     serveurs: { Alex: ["ID_ROLE"] },
+            // },
+        ],
+    },
+
     Banner : "https://i.goopics.net/oi3xqc.png",
     Logo : "https://i.goopics.net/ns3dcf.png",
 
