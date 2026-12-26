@@ -51,7 +51,7 @@ module.exports = {
         {
             type: "string",
             name: "role",
-            description: "Quel rôle ?",
+            description: "Rôle à mentionner (au début, ou à la place de {role} dans le message)",
             required: false,
             autocomplete: true
         },
@@ -102,12 +102,32 @@ module.exports = {
                 return repondreEtEffacer(interaction, "❌ Tu n'as pas la permission d'utiliser cette commande.");
             }
 
-            const texte = interaction.options.getString("message").replace(/\\n/g, "\n").trim();
+            const texteSaisi = interaction.options.getString("message").replace(/\\n/g, "\n").trim();
             const roleId = interaction.options.getString("role");
             const salon = interaction.channel;
 
-            if (!texte) {
+            if (!texteSaisi) {
                 return repondreEtEffacer(interaction, "❌ Le message est vide.");
+            }
+
+            // ─── Rôle à mentionner ───────────────────────────────────────────
+            // L'autocomplétion ne fait que proposer : une valeur peut être tapée à la main,
+            // donc on revérifie ici que le rôle existe et que la personne a le droit de l'utiliser.
+            let role = null;
+            if (roleId) {
+                role = interaction.guild.roles.cache.get(roleId) ?? null;
+                if (!role || !peutDonner(interaction, role)) {
+                    return repondreEtEffacer(interaction, "❌ Rôle invalide, ou tu n'as pas le droit de l'utiliser. Choisis-le dans la liste proposée.");
+                }
+            }
+
+            // {role} dans le message = emplacement de la mention ; sans {role}, elle est placée au début
+            let texte = texteSaisi;
+            if (role) {
+                const mention = `<@&${role.id}>`;
+                texte = texteSaisi.includes("{role}")
+                    ? texteSaisi.replaceAll("{role}", mention)
+                    : `${mention}\n${texteSaisi}`;
             }
 
             if (texte.length > 2000) {
@@ -126,7 +146,7 @@ module.exports = {
                     content: texte,
                     allowedMentions: {
                         parse: [],
-                        roles: roleId ? [roleId] : []
+                        roles: role ? [role.id] : []
                     }
                 });
             } catch (err) {
@@ -146,8 +166,18 @@ module.exports = {
                 { name: "🏠 Serveur", value: `${interaction.guild.name}\n\`${interaction.guild.id}\``, inline: true },
                 { name: "📍 Salon", value: `<#${salon.id}>`, inline: true },
                 { name: "👤 Lancé par", value: `<@${interaction.user.id}> (${interaction.user.username})`, inline: false },
+                ...(role ? [{ name: "🔔 Rôle mentionné", value: `${role.name}\n\`${role.id}\``, inline: false }] : []),
                 { name: "💬 Message", value: texte, inline: false },
             ]));
+
+            // Un rôle non mentionnable n'est notifié que si le bot a "Mentionner @everyone, @here et tous les rôles"
+            if (role && !role.mentionable && !permissionsBot.has(PermissionFlagsBits.MentionEveryone)) {
+                return repondreEtEffacer(
+                    interaction,
+                    "✅ Message envoyé, mais ⚠️ ce rôle n'est pas mentionnable : il n'a pas été notifié (active « Autoriser tout le monde à mentionner ce rôle » ou donne-moi la permission « Mentionner @everyone, @here et tous les rôles »).",
+                    10000
+                );
+            }
 
             await repondreEtEffacer(interaction, "✅ Message envoyé.");
 

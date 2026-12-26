@@ -110,7 +110,7 @@ module.exports = {
         minuteprime: 00, // minute
         messageprime: "🎉 **Bonne nouvelle !** 🎉\n\nLes primes sont maintenant disponibles ! 💰\n\nBonne fin de week-end à tous !\n\nUne permanence sera faite rapidement !",
         //messageprime: " ceci est un test",
-        live : [Live.Lola],      
+        live : Live.Lola,      
     },
 
     // ─── Suivi Twitch (MP quand une chaîne passe en live) ────────────────────

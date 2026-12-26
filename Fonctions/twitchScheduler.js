@@ -115,7 +115,8 @@ function lireSuivis() {
         if (suivi.messageFin) entree.messageFin = suivi.messageFin;
 
         for (const [serveur, roles] of Object.entries(suivi.serveurs ?? {})) {
-            entree.cibles.push({ serveur, roles: [].concat(roles).filter(Boolean).map(String) });
+            // .flat(Infinity) accepte aussi des listes imbriquées, ex : DCC: [Live.Lola] où Live.Lola est lui-même une liste
+            entree.cibles.push({ serveur, roles: [roles].flat(Infinity).filter(Boolean).map(String) });
         }
     }
 
