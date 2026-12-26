@@ -1,4 +1,4 @@
-NodeJS V14
+NodeJS >= 20
 
 Lors de la premiere installation il te faudra utilisé
 
