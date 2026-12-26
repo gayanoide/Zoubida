@@ -13,6 +13,21 @@ function estAutorise(interaction) {
         || (interaction.memberPermissions?.has(PermissionFlagsBits.ViewAuditLog) ?? false);
 }
 
+// Cette personne peut-elle donner ce rôle ? (utilisé par l'autocomplétion et la commande)
+function peutDonner(interaction, role) {
+    const guild = interaction.guild;
+
+    if (role.id === guild.id) return false;   // @everyone
+    if (role.managed) return false;           // rôle de bot / intégration
+    if (!role.editable) return false;         // au-dessus du rôle du bot
+
+    // Propriétaire du serveur et du bot : pas de limite de hiérarchie
+    if (interaction.user.id === guild.ownerId || estProprietaireBot(interaction.user.id)) return true;
+
+    // Le rôle doit être strictement sous le rôle le plus haut du modérateur
+    return interaction.member.roles.highest.comparePositionTo(role) > 0;
+}
+
 // ─── Répond puis supprime le message après 5 secondes ────────────────────────
 async function repondreEtEffacer(interaction, content, delai = 5000) {
     await interaction.editReply({ content }).catch(() => {});
@@ -33,7 +48,42 @@ module.exports = {
             required: true,
             autocomplete: false
         },
+        {
+            type: "string",
+            name: "role",
+            description: "Quel rôle ?",
+            required: false,
+            autocomplete: true
+        },
     ],
+
+    // ─── Autocomplétion : rôles que la personne peut donner ──────────────────
+    async autocomplete(client, interaction) {
+        let choix = [];
+
+        try {
+            const guild = interaction.guild;
+            if (!guild || !interaction.member || !estAutorise(interaction)) {
+                return await interaction.respond([]);
+            }
+
+            const recherche = interaction.options.getFocused().toLowerCase().trim();
+
+            choix = guild.roles.cache
+                .filter(r => peutDonner(interaction, r) && r.name.toLowerCase().includes(recherche))
+                .sort((a, b) => b.position - a.position)
+                .first(25)
+                .map(r => ({ name: r.name.slice(0, 100), value: r.id }));
+        } catch (err) {
+            console.error("⚠️ Erreur autocomplete /say :", err.message);
+        }
+
+        try {
+            await interaction.respond(choix);
+        } catch {
+            // L'interaction a expiré : rien à faire
+        }
+    },
 
     async run(client, interaction) {
         await interaction.deferReply({ flags: MessageFlags.Ephemeral }).catch(() => {});
@@ -53,6 +103,7 @@ module.exports = {
             }
 
             const texte = interaction.options.getString("message").replace(/\\n/g, "\n").trim();
+            const roleId = interaction.options.getString("role");
             const salon = interaction.channel;
 
             if (!texte) {
@@ -73,7 +124,10 @@ module.exports = {
             try {
                 await salon.send({
                     content: texte,
-                    allowedMentions: { parse: [] }
+                    allowedMentions: {
+                        parse: [],
+                        roles: roleId ? [roleId] : []
+                    }
                 });
             } catch (err) {
                 console.error("Erreur /say :", err);

@@ -1,4 +1,5 @@
 const { TextInputBuilder, ModalBuilder, ActionRowBuilder, TextInputStyle, MessageFlags } = require("discord.js");
+const { gererTicket } = require("../Fonctions/ticket");
 
 // Retrouve une commande par son nom ou par un de ses alias (ex : /cmd → commande)
 function trouverCommande(client, nom) {
@@ -6,6 +7,9 @@ function trouverCommande(client, nom) {
 }
 
 module.exports = async (client, interaction) => {
+
+    // ==================== TICKETS (boutons et fenêtres, valables même après un redémarrage) ====================
+    if ((interaction.isButton() || interaction.isModalSubmit()) && await gererTicket(client, interaction)) return;
 
     // ==================== AUTOCOMPLÉTION ====================
     if (interaction.isAutocomplete()) {

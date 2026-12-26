@@ -54,6 +54,35 @@ module.exports = async () => {
             channelID VARCHAR(100) NOT NULL,
             PRIMARY KEY (guildID)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;`,
+
+        `CREATE TABLE IF NOT EXISTS ticket_config (
+            guildID VARCHAR(100) NOT NULL,
+            categoryID VARCHAR(100) NOT NULL,
+            logsChannelID VARCHAR(100) DEFAULT NULL,
+            staffRoles VARCHAR(500) NOT NULL DEFAULT '',
+            panelChannelID VARCHAR(100) NOT NULL,
+            panelMessageID VARCHAR(100) DEFAULT NULL,
+            compteur INT(11) NOT NULL DEFAULT 0,
+            PRIMARY KEY (guildID)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;`,
+
+        `CREATE TABLE IF NOT EXISTS tickets (
+            id INT(11) NOT NULL AUTO_INCREMENT,
+            guildID VARCHAR(100) NOT NULL,
+            channelID VARCHAR(100) NOT NULL,
+            userID VARCHAR(100) NOT NULL,
+            numero INT(11) NOT NULL,
+            messageID VARCHAR(100) DEFAULT NULL,
+            statut VARCHAR(10) NOT NULL DEFAULT 'ouvert',
+            raison TEXT DEFAULT NULL,
+            creeLe DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            fermeLe DATETIME DEFAULT NULL,
+            fermePar VARCHAR(100) DEFAULT NULL,
+            supprime TINYINT(1) NOT NULL DEFAULT 0,
+            PRIMARY KEY (id),
+            UNIQUE KEY channelID (channelID),
+            KEY guild_statut (guildID, statut)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;`,
     ];
 
     // Test de connexion initial (le pool ouvre les connexions à la demande,

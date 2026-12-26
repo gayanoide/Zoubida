@@ -10,6 +10,21 @@ const Roles_DCC = {
     Patron: "784935793805361153",
 };
 
+const Live = {
+    Emy: "1586309385817161898",
+    Jerem: "923195979744833538",
+    //Loulou: "1574372132341682217",
+    Lola: [
+        Roles_DCC.Stagiaire,
+        Roles_DCC.Chauffeur,
+        Roles_DCC.Confirmer,
+        Roles_DCC.Formateur,
+        Roles_DCC.Resp,
+        Roles_DCC.Copatron,
+        Roles_DCC.Patron,
+    ],
+};
+
 module.exports = {
 
     Owner_ID: "999722735854952468", // pas touche p'tit con
@@ -38,12 +53,16 @@ module.exports = {
         },
     },
 
+    
+    Live,
     Roles: {
         nsfw : "1558261593924571167",
         ets2 : "1494270589051998258",
         ats : "1494270610707189910",
         rdr : "1494270563764670514",
         fivem : "1494270537680158780",
+        liveRoles : "1586309385817161898",
+        live : Live.Emy,
 
         amis : "1494270510471577683",
         vip : "1494356991710203987",
@@ -54,6 +73,7 @@ module.exports = {
     Roles_Jerem: {
         Membre : "923195979744833538",
         Postulant : "924246788041490492",
+        live : Live.Jerem,
     },
 
     Roles_Loulou: {
@@ -61,7 +81,7 @@ module.exports = {
         Pickup : "1520027684925604031",
         Entreprise_externe : "1520012876922748939",
         Visiteur : "1520012876922748939",
-        
+        //live : Live.Loulou,        
     },
 
     // Roles DCC
@@ -90,6 +110,7 @@ module.exports = {
         minuteprime: 00, // minute
         messageprime: "🎉 **Bonne nouvelle !** 🎉\n\nLes primes sont maintenant disponibles ! 💰\n\nBonne fin de week-end à tous !\n\nUne permanence sera faite rapidement !",
         //messageprime: " ceci est un test",
+        live : [Live.Lola],      
     },
 
     // ─── Suivi Twitch (MP quand une chaîne passe en live) ────────────────────
@@ -105,16 +126,62 @@ module.exports = {
             {
                 chaine: "emy_stream",                    // pseudo dans l'URL twitch.tv/pseudo
                 serveurs: {
-                    Emy: ["1494270439021609011"],
+                    Emy: [Live.Emy],
             //        Loulou: ["ID_ROLE"],
                 },
-                message: "🔴 **{chaine}** joue à {jeu} !",  // optionnel : {chaine} {jeu} {titre}
+            //    message: "🔴 **{chaine}** joue à {jeu} !",  // optionnel : {chaine} {jeu} {titre}
             },
-            // {
-            //     chaine: "autre_chaine",
-            //     serveurs: { Alex: ["ID_ROLE"] },
-            // },
+            {
+                chaine: "blondielight_tv",                    // pseudo dans l'URL twitch.tv/pseudo
+                serveurs: {
+                    DCC: [Live.Lola],
+                },
+            },
+            {
+                chaine: "jeremdu17000",
+                serveurs: { 
+                    Alex: [Live.Jerem],
+                    Emy: [Live.Emy],
+                },
+            },
         ],
+    },
+
+    // ─── Tickets ─────────────────────────────────────────────────────────────
+    // La configuration par serveur (catégorie, rôles staff, salons) se fait avec /setticket (base de données).
+    // Les textes ci-dessous sont modifiables ici : le message d'ouverture et le message d'accueil
+    // des tickets déjà ouverts sont mis à jour automatiquement au prochain redémarrage du bot.
+    Ticket: {
+        // Message d'ouverture (avec le bouton) posté dans le salon choisi avec /setticket
+        // Variable : {serveur}
+        panel: {
+            titre: "🎫 Support",
+            description: "Une question, un souci, une demande ?\n\nClique sur le bouton ci-dessous pour ouvrir un ticket privé avec l'équipe de **{serveur}**.",
+            couleur: "Blue",          // nom de couleur Discord ("Blue", "Red"…) ou code hexadécimal "#5865F2"
+            bouton: "Ouvrir un ticket",
+            emoji: "🎫",
+            image: "",                // lien d'une grande image (facultatif)
+            miniature: "",            // lien d'une petite image (facultatif)
+            footer: "",               // petit texte en bas (facultatif)
+        },
+
+        // Message affiché dans chaque ticket
+        // Variables : {user} (mention)  {pseudo}  {numero}  {serveur}
+        accueil: {
+            titre: "Ticket #{numero}",
+            description: "Bonjour {user} 👋\n\nMerci d'avoir contacté l'équipe de **{serveur}**.\nExplique ta demande le plus précisément possible : un membre du staff te répondra dès que possible.\n\nPour fermer ce ticket, clique sur le bouton ci-dessous.",
+            couleur: "Green",
+            bouton: "Fermer le ticket",
+            emoji: "🔒",
+            footer: "",
+        },
+
+        nomSalon: "ticket-{numero}",   // nom des salons créés ({numero} {pseudo})
+        maxParMembre: 1,               // tickets ouverts en même temps par membre
+        mentionnerStaff: true,         // mentionne les rôles staff à l'ouverture
+        createurPeutFermer: true,      // le créateur du ticket peut le fermer
+        mpTranscript: true,            // envoie le transcript en MP au créateur à la fermeture
+        delaiSuppression: 5,           // secondes avant la suppression du salon après la fermeture
     },
 
     Banner : "https://i.goopics.net/oi3xqc.png",

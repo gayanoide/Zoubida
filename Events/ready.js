@@ -2,6 +2,7 @@ const Discord = require("discord.js")
 const loadSlashCommands = require("../Loaders/loadSlashCommands")
 const demarrerPrimeScheduler = require("../Fonctions/primeScheduler")
 const demarrerTwitch = require("../Fonctions/twitchScheduler")
+const { synchroniserTickets } = require("../Fonctions/ticket")
 const { logOwner } = require("../Utils/logger")
 
 // ─── Couleurs console ─────────────────────────────────────────────────────────
@@ -133,6 +134,9 @@ module.exports = async (client) => {
     await loadSlashCommands(client)
     demarrerPrimeScheduler(client)
     demarrerTwitch(client)
+
+    // ─── Tickets : met à jour les messages avec le texte de config.js et nettoie les salons orphelins
+    synchroniserTickets(client).catch(err => console.error("[tickets] Synchronisation impossible :", err.message))
 
     // ─── Restauration des boutons de rôles ────────────────────────────────────
     const collectors = await restaurerCollectors(client, ["role", "setrole", "setroleloulou", "setroleloulou2"])

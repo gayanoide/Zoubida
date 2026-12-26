@@ -13,6 +13,7 @@ const ROLES = [
     { id: "rdr",   emoji: "🐴", label: "RDR",   style: Discord.ButtonStyle.Secondary },
     { id: "fivem", emoji: "👌", label: "FiveM", style: Discord.ButtonStyle.Secondary },
     { id: "nsfw",  emoji: "🔞", label: "NSFW",  style: Discord.ButtonStyle.Danger },
+    { id: "live",  emoji: "🟪", label: "Notif de live",  style: Discord.ButtonStyle.Primary },
 ];
 
 // ─── Sauvegarde (un message par serveur) ─────────────────────────────────────
@@ -40,27 +41,46 @@ async function repondreEtEffacer(interaction, content, delai = 5000) {
 }
 
 // ─── Embed et boutons ────────────────────────────────────────────────────────
+
 function buildEmbed(guild) {
     const description = ROLES
         .map(r => `${r.emoji} <@&${config.Roles[r.id]}>`)
         .join("\n");
 
-    return new Discord.EmbedBuilder()
+    const embed = new Discord.EmbedBuilder()
         .setTitle("Choisis ton rôle :")
-        .setThumbnail(guild.iconURL({ size: 512 }))
         .setDescription(description)
         .setColor("#2b2d31");
+
+    const icon = guild.iconURL({ size: 512 });
+
+    if (icon) {
+        embed.setThumbnail(icon);
+    }
+
+    return embed;
 }
 
+
 function buildButtons() {
-    return new Discord.ActionRowBuilder().addComponents(
-        ROLES.map(r =>
-            new Discord.ButtonBuilder()
-                .setCustomId(r.id)
-                .setLabel(`${r.emoji} ${r.label}`)
-                .setStyle(r.style)
-        )
+    const boutons = ROLES.map(r =>
+        new Discord.ButtonBuilder()
+            .setCustomId(r.id)
+            .setLabel(`${r.emoji} ${r.label}`)
+            .setStyle(r.style)
     );
+
+    const lignes = [];
+
+    for (let i = 0; i < boutons.length; i += 5) {
+        lignes.push(
+            new Discord.ActionRowBuilder().addComponents(
+                boutons.slice(i, i + 5)
+            )
+        );
+    }
+
+    return lignes;
 }
 
 // ─── Collector sur un message ────────────────────────────────────────────────
@@ -163,10 +183,12 @@ module.exports = {
                 return repondreEtEffacer(interaction, "❌ Cette commande ne fonctionne que dans un serveur.");
             }
 
+            
             const msg = await interaction.channel.send({
                 embeds: [buildEmbed(interaction.guild)],
-                components: [buildButtons()],
+                components: buildButtons(),
             });
+
 
             // Sauvegarde l'ID du message pour le restaurer après un redémarrage
             const data = lireSauvegarde();
